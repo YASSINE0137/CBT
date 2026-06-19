@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Calls Booked" />
+<meta name="theme-color" content="#0f0f13" />
+<title>Calls Booked</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --border: #2e2e3e;
+    --accent: #7c6af7;
+    --accent2: #a599ff;
+    --green: #3ecf8e;
+    --orange: #f5a623;
+    --red: #f56342;
+    --text: #f0eeff;
+    --muted: #7a7a99;
+    --radius: 14px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
+
+  .header { padding: 52px 20px 16px; background: var(--bg); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border); }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .header h1 span { color: var(--accent); }
+  .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .tabs { display: flex; gap: 6px; padding: 12px 20px; background: var(--bg); position: sticky; top: 89px; z-index: 10; }
+  .tab { flex: 1; padding: 8px 4px; border-radius: 10px; border: none; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .tab.active { background: var(--accent); color: white; }
+
+  .content { display: none; flex: 1; overflow-y: auto; padding: 16px 20px 130px; }
+  .content.active { display: block; }
+  .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; margin-top: 20px; }
+  .section-title:first-child { margin-top: 0; }
+
+  /* BIG LOG BUTTON */
+  .log-zone { text-align: center; padding: 28px 16px 24px; }
+  .today-count { font-size: 64px; font-weight: 900; letter-spacing: -2px; color: var(--accent2); line-height: 1; }
+  .today-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .log-btn { width: 100%; max-width: 280px; margin: 22px auto 0; display: block; padding: 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #7c6af7, #6354d8); color: white; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px rgba(124,106,247,0.35); transition: transform 0.12s; }
+  .log-btn:active { transform: scale(0.96); }
+  .undo-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+  .undo-btn { padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+  .stat-card { background: var(--surface); border-radius: var(--radius); padding: 14px 10px; text-align: center; }
+  .stat-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--accent2); }
+  .stat-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .avg-row { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; display: flex; justify-content: space-between; align-items: center; }
+  .avg-item { text-align: center; flex: 1; }
+  .avg-num { font-size: 18px; font-weight: 800; color: var(--green); }
+  .avg-lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .avg-divider { width: 1px; height: 28px; background: var(--border); }
+
+  /* PROJECTION CARD */
+  .projection-card { background: linear-gradient(135deg, rgba(124,106,247,0.12), rgba(124,106,247,0.04)); border: 1px solid rgba(124,106,247,0.25); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .projection-title { font-size: 11px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .projection-value { font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+  .projection-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* CHART VIEW TOGGLE */
+  .chart-view-toggle { display: flex; gap: 6px; margin-bottom: 14px; }
+  .chart-view-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .chart-view-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .chart-card { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .chart-nav-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .chart-nav-label { font-size: 14px; font-weight: 800; }
+  .chart-nav-btn { background: var(--surface2); border: none; color: var(--text); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 15px; display:flex;align-items:center;justify-content:center; }
+  .growth-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+
+  /* HISTORY LIST */
+  .day-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: var(--surface); border-radius: 12px; margin-bottom: 8px; }
+  .day-row.today { border: 1px solid rgba(124,106,247,0.4); }
+  .day-date { flex: 1; }
+  .day-date-main { font-size: 14px; font-weight: 700; }
+  .day-date-sub { font-size: 11px; color: var(--muted); }
+  .day-count { font-size: 20px; font-weight: 800; color: var(--accent2); }
+  .day-count.zero { color: var(--muted); opacity: 0.5; }
+  .day-bar-bg { width: 50px; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .day-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+
+  .empty { text-align: center; padding: 50px 20px; }
+  .empty-icon { font-size: 44px; margin-bottom: 10px; }
+  .empty-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .empty-sub { font-size: 13px; color: var(--muted); }
+
+  .toast { position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%); background: var(--green); color: white; padding: 10px 22px; border-radius: 30px; font-weight: 700; font-size: 14px; z-index: 200; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .toast.show { opacity: 1; }
+
+  /* GOAL */
+  .goal-card { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .goal-bar-bg { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .goal-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--surface); border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; padding: 24px 20px 40px; transform: translateY(30px); transition: transform 0.25s; max-height: 90vh; overflow-y: auto; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  input { width: 100%; padding: 13px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 15px; font-family: var(--font); outline: none; -webkit-appearance: none; }
+  input:focus { border-color: var(--accent); }
+  .submit-btn { width: 100%; padding: 15px; border-radius: 12px; background: var(--accent); border: none; color: white; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+  .cancel-btn { width: 100%; padding: 13px; border-radius: 12px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Calls <span>Booked</span></h1>
+  <div class="header-sub">Log it. Track it. Know your numbers.</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('today')">Today</button>
+  <button class="tab" onclick="switchTab('stats')">Stats</button>
+  <button class="tab" onclick="switchTab('charts')">Charts</button>
+  <button class="tab" onclick="switchTab('history')">History</button>
+</div>
+
+<!-- TODAY -->
+<div class="content active" id="content-today">
+  <div class="log-zone">
+    <div class="today-count" id="today-count">0</div>
+    <div class="today-label">Calls Booked Today</div>
+    <button class="log-btn" onclick="logCall()">+ Log a Call Booked</button>
+    <div class="undo-row" id="undo-row" style="display:none;">
+      <button class="undo-btn" onclick="undoCall()">↩ Undo last</button>
+      <button class="undo-btn" onclick="openSetModal()">✏️ Set number</button>
+    </div>
+  </div>
+  <div id="goal-container"></div>
+  <div class="section-title">This Week So Far</div>
+  <div id="week-mini-container"></div>
+</div>
+
+<!-- STATS -->
+<div class="content" id="content-stats">
+  <div class="section-title">Overview</div>
+  <div id="stats-overview-container"></div>
+  <div class="section-title">Averages</div>
+  <div id="avg-container"></div>
+  <div class="section-title">Projection</div>
+  <div id="projection-container"></div>
+</div>
+
+<!-- CHARTS -->
+<div class="content" id="content-charts">
+  <div class="chart-view-toggle">
+    <button class="chart-view-btn active" id="cv-week" onclick="setChartView('week')">Week</button>
+    <button class="chart-view-btn" id="cv-month" onclick="setChartView('month')">Month</button>
+    <button class="chart-view-btn" id="cv-year" onclick="setChartView('year')">Year</button>
+  </div>
+  <div id="chart-inner"></div>
+</div>
+
+<!-- HISTORY -->
+<div class="content" id="content-history">
+  <div class="section-title">All Days</div>
+  <div id="history-container"></div>
+</div>
+
+<!-- SET NUMBER MODAL -->
+<div class="modal-overlay" id="set-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Set Today's Count</div>
+    <div class="form-group">
+      <label>Calls Booked Today</label>
+      <input type="number" id="sm-input" placeholder="e.g. 5" />
+    </div>
+    <button class="submit-btn" onclick="saveSetCount()">Save ✓</button>
+    <button class="cancel-btn" onclick="closeModal('set-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- GOAL MODAL -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Daily Goal</div>
+    <div class="form-group">
+      <label>Calls per day target</label>
+      <input type="number" id="gm-input" placeholder="e.g. 3" />
+    </div>
+    <button class="submit-btn" onclick="saveGoal()">Save Goal 🎯</button>
+    <button class="cancel-btn" onclick="clearGoal()" style="color:var(--red);border-color:rgba(245,99,66,0.3);">Remove Goal</button>
+    <button class="cancel-btn" onclick="closeModal('goal-modal')">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+// data: { "2026-06-19": 3, "2026-06-18": 1, ... }
+let data = JSON.parse(localStorage.getItem('calls_booked_v1') || '{}');
+let dailyGoal = parseFloat(localStorage.getItem('calls_goal') || '0');
+let chartView = 'week';
+let chartWeekStart, chartMonthDate, chartYear;
+
+const today = new Date();
+chartWeekStart = new Date(today); chartWeekStart.setDate(today.getDate() - today.getDay());
+chartMonthDate = new Date(today.getFullYear(), today.getMonth(), 1);
+chartYear = today.getFullYear();
+
+function save() { localStorage.setItem('calls_booked_v1', JSON.stringify(data)); }
+function toDateStr(d) { return d.toISOString().split('T')[0]; }
+const todayStr = toDateStr(today);
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ─── TABS ────────────────────────────────────────────────
+function switchTab(tab) {
+  ['today','stats','charts','history'].forEach(t => {
+    document.getElementById('content-'+t).classList.toggle('active', t===tab);
+    document.querySelectorAll('.tab')[['today','stats','charts','history'].indexOf(t)].classList.toggle('active', t===tab);
+  });
+  if (tab==='today') renderToday();
+  if (tab==='stats') renderStats();
+  if (tab==='charts') renderChartView();
+  if (tab==='history') renderHistory();
+}
+
+// ─── LOG / UNDO / SET ────────────────────────────────────
+function logCall() {
+  data[todayStr] = (data[todayStr] || 0) + 1;
+  save();
+  renderToday();
+  showToast('Call booked! 🔥 ' + data[todayStr] + ' today');
+  if (navigator.vibrate) navigator.vibrate(40);
+}
+
+function undoCall() {
+  if (!data[todayStr] || data[todayStr] <= 0) return;
+  data[todayStr] -= 1;
+  if (data[todayStr] === 0) delete data[todayStr];
+  save();
+  renderToday();
+  showToast('Undone');
+}
+
+function openSetModal() {
+  document.getElementById('sm-input').value = data[todayStr] || '';
+  document.getElementById('set-modal').classList.add('open');
+}
+function saveSetCount() {
+  const val = parseInt(document.getElementById('sm-input').value);
+  if (isNaN(val) || val < 0) { showToast('Enter a valid number'); return; }
+  if (val === 0) delete data[todayStr];
+  else data[todayStr] = val;
+  save();
+  closeModal('set-modal');
+  renderToday();
+  showToast('Updated ✓');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.getElementById('set-modal').addEventListener('click', e => { if (e.target===e.currentTarget) closeModal('set-modal'); });
+document.getElementById('goal-modal').addEventListener('click', e => { if (e.target===e.currentTarget) closeModal('goal-modal'); });
+
+// ─── GOAL ────────────────────────────────────────────────
+function openGoalModal() {
+  document.getElementById('gm-input').value = dailyGoal || '';
+  document.getElementById('goal-modal').classList.add('open');
+}
+function saveGoal() {
+  const val = parseFloat(document.getElementById('gm-input').value);
+  if (!val || val <= 0) { showToast('Enter a valid number'); return; }
+  dailyGoal = val;
+  localStorage.setItem('calls_goal', String(val));
+  closeModal('goal-modal');
+  renderToday();
+  showToast('Goal set 🎯');
+}
+function clearGoal() {
+  dailyGoal = 0;
+  localStorage.removeItem('calls_goal');
+  closeModal('goal-modal');
+  renderToday();
+}
+
+function renderGoalCard() {
+  const el = document.getElementById('goal-container');
+  const count = data[todayStr] || 0;
+  if (!dailyGoal) {
+    el.innerHTML = `<div style="background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;">
+      <div style="font-size:12px;color:var(--muted);">🎯 Set a daily call goal</div>
+      <button onclick="openGoalModal()" style="padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:rgba(124,106,247,0.12);color:var(--accent2);font-size:11px;font-weight:700;cursor:pointer;">Set Goal</button>
+    </div>`;
+    return;
+  }
+  const pct = Math.min((count/dailyGoal)*100,100);
+  const done = count >= dailyGoal;
+  const color = done ? 'var(--green)' : pct>60 ? 'var(--orange)' : 'var(--accent)';
+  el.innerHTML = `<div class="goal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:12px;color:var(--muted);font-weight:600;">Daily Goal: ${count}/${dailyGoal} calls</div>
+      <button onclick="openGoalModal()" style="font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;font-weight:600;">Edit</button>
+    </div>
+    <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+    ${done ? '<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:6px;">🏆 Goal hit!</div>' : ''}
+  </div>`;
+}
+
+// ─── RENDER TODAY ────────────────────────────────────────
+function renderToday() {
+  const count = data[todayStr] || 0;
+  document.getElementById('today-count').textContent = count;
+  document.getElementById('undo-row').style.display = count > 0 ? 'flex' : 'none';
+  renderGoalCard();
+
+  // week mini view
+  const weekStart = new Date(today); weekStart.setDate(today.getDate() - today.getDay());
+  let maxC = 1;
+  const days = [];
+  for (let i=0;i<7;i++) {
+    const d = new Date(weekStart); d.setDate(weekStart.getDate()+i);
+    const ds = toDateStr(d);
+    const c = data[ds] || 0;
+    maxC = Math.max(maxC, c);
+    days.push({ d, ds, c, isToday: ds===todayStr, isFuture: d > today });
+  }
+  document.getElementById('week-mini-container').innerHTML = days.map(day => `
+    <div class="day-row ${day.isToday?'today':''}">
+      <div style="width:34px;height:34px;border-radius:50%;background:${day.isToday?'var(--accent)':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:${day.isToday?'white':'var(--muted)'};flex-shrink:0;">${day.d.getDate()}</div>
+      <div class="day-date">
+        <div class="day-date-main">${DAYS[day.d.getDay()]}${day.isToday?' · Today':''}</div>
+      </div>
+      <div class="day-bar-bg"><div class="day-bar-fill" style="width:${day.isFuture?0:(day.c/maxC*100)}%;"></div></div>
+      <div class="day-count ${day.c===0?'zero':''}">${day.isFuture?'–':day.c}</div>
+    </div>
+  `).join('');
+}
+
+// ─── RENDER STATS ────────────────────────────────────────
+function getAllEntries() {
+  return Object.entries(data).map(([date,count]) => ({ date, count })).sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function sumRange(startDate, endDate) {
+  let sum = 0;
+  Object.entries(data).forEach(([d,c]) => { if (d >= startDate && d <= endDate) sum += c; });
+  return sum;
+}
+
+function renderStats() {
+  const entries = getAllEntries();
+  const totalAllTime = entries.reduce((s,e)=>s+e.count,0);
+  const activeDays = entries.filter(e=>e.count>0).length;
+
+  // this week
+  const weekStart = new Date(today); weekStart.setDate(today.getDate()-today.getDay());
+  const weekTotal = sumRange(toDateStr(weekStart), todayStr);
+
+  // this month
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const monthTotal = sumRange(toDateStr(monthStart), todayStr);
+
+  // today
+  const todayTotal = data[todayStr] || 0;
+
+  document.getElementById('stats-overview-container').innerHTML = `
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value">${todayTotal}</div></div>
+      <div class="stat-card"><div class="stat-label">This Week</div><div class="stat-value">${weekTotal}</div></div>
+      <div class="stat-card"><div class="stat-label">This Month</div><div class="stat-value">${monthTotal}</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:10px;">
+      <div class="stat-card" style="grid-column:1/-1;"><div class="stat-label">All-Time Total</div><div class="stat-value" style="font-size:28px;color:var(--green);">${totalAllTime}</div><div class="stat-sub">across ${activeDays} active day${activeDays!==1?'s':''}</div></div>
+    </div>
+  `;
+
+  // averages
+  if (entries.length === 0) {
+    document.getElementById('avg-container').innerHTML = `<div class="empty"><div class="empty-icon">📞</div><div class="empty-title">No calls logged yet</div><div class="empty-sub">Log your first call to see stats</div></div>`;
+    document.getElementById('projection-container').innerHTML = '';
+    return;
+  }
+
+  const firstDate = new Date(entries[0].date + 'T00:00:00');
+  const daysSinceStart = Math.max(1, Math.round((today - firstDate) / 86400000) + 1);
+  const avgPerDay = totalAllTime / daysSinceStart;
+  const avgPerActiveDay = activeDays > 0 ? totalAllTime / activeDays : 0;
+  const avgPerWeek = avgPerDay * 7;
+
+  document.getElementById('avg-container').innerHTML = `
+    <div class="avg-row">
+      <div class="avg-item"><div class="avg-num">${avgPerDay.toFixed(1)}</div><div class="avg-lbl">PER DAY</div></div>
+      <div class="avg-divider"></div>
+      <div class="avg-item"><div class="avg-num">${avgPerWeek.toFixed(1)}</div><div class="avg-lbl">PER WEEK</div></div>
+      <div class="avg-divider"></div>
+      <div class="avg-item"><div class="avg-num">${avgPerActiveDay.toFixed(1)}</div><div class="avg-lbl">ACTIVE DAY</div></div>
+    </div>
+  `;
+
+  // projection — based on avg per day, days remaining in month
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+  const daysLeftInMonth = daysInMonth - today.getDate();
+  const projectedMonthTotal = monthTotal + (avgPerDay * daysLeftInMonth);
+
+  document.getElementById('projection-container').innerHTML = `
+    <div class="projection-card">
+      <div class="projection-title">📈 Projected calls this month</div>
+      <div class="projection-value">${Math.round(projectedMonthTotal)} calls</div>
+      <div class="projection-note">Based on your ${avgPerDay.toFixed(1)}/day average · ${daysLeftInMonth} days left</div>
+    </div>
+  `;
+}
+
+// ─── CHARTS ──────────────────────────────────────────────
+function setChartView(v) {
+  chartView = v;
+  ['week','month','year'].forEach(x => document.getElementById('cv-'+x).classList.toggle('active', x===v));
+  renderChartView();
+}
+
+function growthBadgeHTML(current, previous) {
+  if (previous === 0 && current === 0) return '';
+  if (previous === 0) return `<span class="growth-badge" style="background:rgba(62,207,142,0.15);color:var(--green);">🚀 New</span>`;
+  const diff = current - previous;
+  const pct = Math.abs((diff/previous)*100).toFixed(0);
+  const up = diff >= 0;
+  const color = up ? 'var(--green)' : 'var(--red)';
+  const bg = up ? 'rgba(62,207,142,0.15)' : 'rgba(245,99,66,0.12)';
+  const arrow = up ? '▲' : '▼';
+  return `<span class="growth-badge" style="background:${bg};color:${color};">${arrow} ${pct}%</span>`;
+}
+
+function barChartSVG(items, highlightIdx) {
+  const maxVal = Math.max(...items.map(i=>i.value), 1);
+  const barW = 100 / items.length;
+  const svgH = 110, svgW = 100, padB = 22, padT = 12;
+  const chartH = svgH - padB - padT;
+  const bars = items.map((it,i) => {
+    const x = i*barW;
+    const h = (it.value/maxVal)*chartH;
+    const bw = barW - 2;
+    const isH = i === highlightIdx;
+    return `
+      <rect x="${x+1}" y="${padT+chartH-h}" width="${bw}" height="${Math.max(h,0)}" rx="3" fill="${isH?'#7c6af7':'rgba(124,106,247,0.4)'}" />
+      <text x="${x+barW/2}" y="${svgH-4}" text-anchor="middle" font-size="6" fill="${isH?'#a599ff':'#7a7a99'}" font-weight="${isH?'700':'400'}">${it.label}</text>
+      ${it.value>0?`<text x="${x+barW/2}" y="${padT+chartH-h-2}" text-anchor="middle" font-size="5.5" fill="${isH?'#a599ff':'#7a7a99'}">${it.value}</text>`:''}
+    `;
+  }).join('');
+  const gridLines = [0.25,0.5,0.75,1].map(f=>{
+    const y = padT+chartH-f*chartH;
+    return `<line x1="0" y1="${y}" x2="${svgW}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;display:block;">${gridLines}${bars}</svg>`;
+}
+
+function renderChartView() {
+  const el = document.getElementById('chart-inner');
+  if (chartView === 'week') el.innerHTML = buildWeekChart();
+  else if (chartView === 'month') el.innerHTML = buildMonthChart();
+  else el.innerHTML = buildYearChart();
+}
+
+function buildWeekChart() {
+  const ws = new Date(chartWeekStart);
+  const we = new Date(ws); we.setDate(ws.getDate()+6);
+  const label = ws.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' – ' + we.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const items = [];
+  let total = 0, highlightIdx = -1;
+  for (let i=0;i<7;i++) {
+    const d = new Date(ws); d.setDate(ws.getDate()+i);
+    const ds = toDateStr(d);
+    const val = data[ds] || 0;
+    total += val;
+    if (ds === todayStr) highlightIdx = i;
+    items.push({ label: DAYS[d.getDay()][0], value: val });
+  }
+  // previous week total for growth
+  const prevWs = new Date(ws); prevWs.setDate(ws.getDate()-7);
+  const prevWe = new Date(ws); prevWe.setDate(ws.getDate()-1);
+  const prevTotal = sumRange(toDateStr(prevWs), toDateStr(prevWe));
+
+  return `
+    <div class="chart-card">
+      <div class="chart-nav-row">
+        <button class="chart-nav-btn" onclick="navChart(-1)">‹</button>
+        <div class="chart-nav-label">${label}</div>
+        <button class="chart-nav-btn" onclick="navChart(1)">›</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:22px;font-weight:800;">${total} <span style="font-size:12px;color:var(--muted);font-weight:500;">calls</span></div>
+        ${growthBadgeHTML(total, prevTotal)}
+      </div>
+      ${barChartSVG(items, highlightIdx)}
+    </div>
+  `;
+}
+
+function buildMonthChart() {
+  const y = chartMonthDate.getFullYear(), m = chartMonthDate.getMonth();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const items = [];
+  let total = 0, highlightIdx = -1;
+  for (let d=1; d<=daysInMonth; d++) {
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const val = data[ds] || 0;
+    total += val;
+    if (ds === todayStr) highlightIdx = d-1;
+    items.push({ label: (d%5===0||d===1)?String(d):'', value: val });
+  }
+  const prevMonthDate = new Date(y, m-1, 1);
+  const prevMonthEnd = new Date(y, m, 0);
+  const prevTotal = sumRange(toDateStr(prevMonthDate), toDateStr(prevMonthEnd));
+
+  return `
+    <div class="chart-card">
+      <div class="chart-nav-row">
+        <button class="chart-nav-btn" onclick="navChart(-1)">‹</button>
+        <div class="chart-nav-label">${MONTHS[m]} ${y}</div>
+        <button class="chart-nav-btn" onclick="navChart(1)">›</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:22px;font-weight:800;">${total} <span style="font-size:12px;color:var(--muted);font-weight:500;">calls</span></div>
+        ${growthBadgeHTML(total, prevTotal)}
+      </div>
+      ${barChartSVG(items, highlightIdx)}
+    </div>
+  `;
+}
+
+function buildYearChart() {
+  const y = chartYear;
+  const items = [];
+  let total = 0, highlightIdx = -1;
+  for (let m=0; m<12; m++) {
+    const start = `${y}-${String(m+1).padStart(2,'0')}-01`;
+    const end = new Date(y, m+1, 0);
+    const val = sumRange(start, toDateStr(end));
+    total += val;
+    if (y===today.getFullYear() && m===today.getMonth()) highlightIdx = m;
+    items.push({ label: MONTHS[m].slice(0,1), value: val });
+  }
+  const prevTotal = sumRange(`${y-1}-01-01`, `${y-1}-12-31`);
+
+  return `
+    <div class="chart-card">
+      <div class="chart-nav-row">
+        <button class="chart-nav-btn" onclick="navChart(-1)">‹</button>
+        <div class="chart-nav-label">${y}</div>
+        <button class="chart-nav-btn" onclick="navChart(1)">›</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:22px;font-weight:800;">${total} <span style="font-size:12px;color:var(--muted);font-weight:500;">calls</span></div>
+        ${growthBadgeHTML(total, prevTotal)}
+      </div>
+      ${barChartSVG(items, highlightIdx)}
+    </div>
+  `;
+}
+
+function navChart(dir) {
+  if (chartView === 'week') chartWeekStart.setDate(chartWeekStart.getDate() + dir*7);
+  else if (chartView === 'month') chartMonthDate.setMonth(chartMonthDate.getMonth() + dir);
+  else chartYear += dir;
+  renderChartView();
+}
+
+// ─── HISTORY ─────────────────────────────────────────────
+function renderHistory() {
+  const entries = getAllEntries().reverse();
+  const el = document.getElementById('history-container');
+  if (entries.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No history yet</div><div class="empty-sub">Start logging calls to build your history</div></div>`;
+    return;
+  }
+  const maxC = Math.max(...entries.map(e=>e.count), 1);
+  el.innerHTML = entries.map(e => {
+    const d = new Date(e.date + 'T00:00:00');
+    const isToday = e.date === todayStr;
+    return `
+      <div class="day-row ${isToday?'today':''}">
+        <div class="day-date">
+          <div class="day-date-main">${d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+          <div class="day-date-sub">${DAYS[d.getDay()]}${isToday?' · Today':''}</div>
+        </div>
+        <div class="day-bar-bg"><div class="day-bar-fill" style="width:${(e.count/maxC*100)}%;"></div></div>
+        <div class="day-count">${e.count}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── TOAST ───────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (toastTimer) clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ─── INIT ────────────────────────────────────────────────
+renderToday();
+</script>
+</body>
+</html>
