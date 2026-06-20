@@ -393,8 +393,10 @@ function renderStats() {
     return;
   }
 
+  // Use midnight-to-midnight day counting so partial-day timestamps never skew the average
   const firstDate = new Date(entries[0].date + 'T00:00:00');
-  const daysSinceStart = Math.max(1, Math.round((today - firstDate) / 86400000) + 1);
+  const todayMidnight = new Date(todayStr + 'T00:00:00');
+  const daysSinceStart = Math.max(1, Math.round((todayMidnight - firstDate) / 86400000) + 1);
   const avgPerDay = totalAllTime / daysSinceStart;
   const avgPerActiveDay = activeDays > 0 ? totalAllTime / activeDays : 0;
   const avgPerWeek = avgPerDay * 7;
